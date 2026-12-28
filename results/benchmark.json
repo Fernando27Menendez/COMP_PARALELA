@@ -1,0 +1,269 @@
+{
+  "n": 20000,
+  "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542",
+  "secuencial": [
+    51.94,
+    51.123,
+    52.308
+  ],
+  "corridas": [
+    {
+      "p": 1,
+      "lote": "998ad1fc",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 51.905,
+      "seg_publicar": 0.17,
+      "seg_reducir": 0.011,
+      "comprobantes_por_segundo": 385.3,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 200,
+          "seg_calculo": 51.484,
+          "seg_lectura": 0.206
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 1,
+      "lote": "496da87a",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 51.239,
+      "seg_publicar": 0.152,
+      "seg_reducir": 0.016,
+      "comprobantes_por_segundo": 390.3,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 200,
+          "seg_calculo": 50.855,
+          "seg_lectura": 0.17
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 1,
+      "lote": "1ce78dec",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 51.104,
+      "seg_publicar": 0.17,
+      "seg_reducir": 0.012,
+      "comprobantes_por_segundo": 391.4,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 200,
+          "seg_calculo": 50.672,
+          "seg_lectura": 0.202
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 2,
+      "lote": "a960fc63",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 27.57,
+      "seg_publicar": 0.196,
+      "seg_reducir": 0.014,
+      "comprobantes_por_segundo": 725.4,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-l6985-a4c39b": {
+          "tareas": 100,
+          "seg_calculo": 27.376,
+          "seg_lectura": 0.078
+        },
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 100,
+          "seg_calculo": 27.228,
+          "seg_lectura": 0.089
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 2,
+      "lote": "54fff066",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 27.341,
+      "seg_publicar": 0.146,
+      "seg_reducir": 0.013,
+      "comprobantes_por_segundo": 731.5,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-l6985-a4c39b": {
+          "tareas": 100,
+          "seg_calculo": 27.14,
+          "seg_lectura": 0.084
+        },
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 100,
+          "seg_calculo": 26.96,
+          "seg_lectura": 0.086
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 2,
+      "lote": "224cb55d",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 27.634,
+      "seg_publicar": 0.155,
+      "seg_reducir": 0.012,
+      "comprobantes_por_segundo": 723.7,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-l6985-a4c39b": {
+          "tareas": 100,
+          "seg_calculo": 27.43,
+          "seg_lectura": 0.086
+        },
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 100,
+          "seg_calculo": 27.178,
+          "seg_lectura": 0.087
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 4,
+      "lote": "a510c316",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 15.243,
+      "seg_publicar": 0.159,
+      "seg_reducir": 0.011,
+      "comprobantes_por_segundo": 1312.1,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-7gg6b-94072d": {
+          "tareas": 51,
+          "seg_calculo": 15.119,
+          "seg_lectura": 0.042
+        },
+        "worker-d46ff7464-gkf7d-148a64": {
+          "tareas": 49,
+          "seg_calculo": 15.076,
+          "seg_lectura": 0.039
+        },
+        "worker-d46ff7464-l6985-a4c39b": {
+          "tareas": 49,
+          "seg_calculo": 15.136,
+          "seg_lectura": 0.041
+        },
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 51,
+          "seg_calculo": 14.935,
+          "seg_lectura": 0.041
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 4,
+      "lote": "90cf5608",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 15.072,
+      "seg_publicar": 0.155,
+      "seg_reducir": 0.012,
+      "comprobantes_por_segundo": 1327.0,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-7gg6b-94072d": {
+          "tareas": 49,
+          "seg_calculo": 14.775,
+          "seg_lectura": 0.038
+        },
+        "worker-d46ff7464-gkf7d-148a64": {
+          "tareas": 50,
+          "seg_calculo": 14.854,
+          "seg_lectura": 0.037
+        },
+        "worker-d46ff7464-l6985-a4c39b": {
+          "tareas": 50,
+          "seg_calculo": 14.969,
+          "seg_lectura": 0.04
+        },
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 51,
+          "seg_calculo": 14.9,
+          "seg_lectura": 0.04
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    },
+    {
+      "p": 4,
+      "lote": "28fa4f33",
+      "n": 20000,
+      "seed": 42,
+      "tareas": 200,
+      "estado": "terminado",
+      "segundos": 15.261,
+      "seg_publicar": 0.146,
+      "seg_reducir": 0.011,
+      "comprobantes_por_segundo": 1310.5,
+      "tareas_reencoladas": 0,
+      "duplicados_descartados": 0,
+      "workers": {
+        "worker-d46ff7464-7gg6b-94072d": {
+          "tareas": 50,
+          "seg_calculo": 15.154,
+          "seg_lectura": 0.042
+        },
+        "worker-d46ff7464-gkf7d-148a64": {
+          "tareas": 49,
+          "seg_calculo": 14.968,
+          "seg_lectura": 0.039
+        },
+        "worker-d46ff7464-l6985-a4c39b": {
+          "tareas": 49,
+          "seg_calculo": 14.922,
+          "seg_lectura": 0.04
+        },
+        "worker-d46ff7464-pw84l-2c1ce9": {
+          "tareas": 52,
+          "seg_calculo": 15.078,
+          "seg_lectura": 0.043
+        }
+      },
+      "huella": "07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542"
+    }
+  ]
+}

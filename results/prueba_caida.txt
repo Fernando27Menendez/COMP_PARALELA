@@ -1,0 +1,12 @@
+lote ddba61eb: 60/200 tareas listas; borro el pod worker-7cf7c8bb47-464m7
+2026-12-28 17:14:58,026 INFO lote ddba61eb recibido: n=20000 seed=42 cliente=10.244.0.1 request_id=e82be54761b27d4acded311f8d678eab
+2026-12-28 17:15:12,408 WARNING worker worker-7cf7c8bb47-464m7-f61f71 sin latido: se re-encolan 1 tarea(s)
+2026-12-28 17:15:18,111 INFO lote ddba61eb terminado en 18.27 s, huella 07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542
+  worker-7cf7c8bb47-464m7-f61f71: 16 tareas   <- borrado
+  worker-7cf7c8bb47-jv7sh-6f1c70: 51 tareas
+  worker-7cf7c8bb47-kjsxm-6a5151: 52 tareas
+  worker-7cf7c8bb47-phbcg-a9c244: 51 tareas
+  worker-7cf7c8bb47-zbgbk-526262: 30 tareas
+T = 18.269 s | re-encoladas = 1 | duplicados descartados = 0
+OK: 20000 comprobantes, huella idéntica a la secuencial
+07e32d97cef4d89f551d1b0df6c288a7e199861036c04a41c7f19a3047853542
