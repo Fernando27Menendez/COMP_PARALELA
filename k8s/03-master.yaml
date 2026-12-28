@@ -1,0 +1,42 @@
+# Una sola réplica: el Master guarda en memoria el estado de la corrida
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: master
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: master}
+  template:
+    metadata:
+      labels: {app: master}
+    spec:
+      enableServiceLinks: false      # si no, K8s inyecta REDIS_PORT="tcp://..."
+      containers:
+        - name: master
+          image: pcd-master:1.1
+          envFrom:
+            - configMapRef: {name: pcd-config}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /salud, port: 8080}
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: {path: /salud, port: 8080}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 250m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: master
+spec:
+  selector: {app: master}
+  ports:
+    - port: 8080

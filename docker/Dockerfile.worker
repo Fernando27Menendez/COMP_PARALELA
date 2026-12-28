@@ -1,0 +1,17 @@
+# Construir desde la raíz: docker build -f docker/Dockerfile.worker -t pcd-worker:1.1 .
+# Etapa 1: instala las dependencias (pip y su caché no llegan a la imagen final)
+FROM python:3.14-slim AS deps
+COPY requirements.txt ./
+RUN pip install --no-cache-dir --target=/deps -r requirements.txt
+
+# Etapa 2: solo lo necesario para ejecutar
+FROM python:3.14-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/deps
+WORKDIR /srv
+COPY --from=deps /deps /deps
+# El código va al final: al cambiarlo no se reinstalan las dependencias
+COPY app/ app/
+# Sin privilegios de root
+USER 10001
+# Forma exec: Python es el PID 1 y recibe el SIGTERM de Kubernetes
+CMD ["python", "-m", "app.worker"]

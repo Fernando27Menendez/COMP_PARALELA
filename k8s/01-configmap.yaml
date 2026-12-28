@@ -1,0 +1,22 @@
+# Toda la configuración de Master y Worker. Cambiarla no exige reconstruir imágenes:
+# kubectl apply -f k8s/ && kubectl rollout restart deployment/master deployment/worker
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pcd-config
+data:
+  REDIS_HOST: "redis"          # nombre DNS del Service, no una IP
+  REDIS_PORT: "6379"
+  MASTER_HTTP_PORT: "8080"
+  NUM_TASKS: "20000"
+  CHUNK_SIZE: "100"
+  SEED: "42"
+  INVALID_RATIO: "0.03"
+  SIGN_ROUNDS: "4000"
+  HEARTBEAT_TTL: "6"
+  HEARTBEAT_INTERVAL: "2"
+  REAPER_INTERVAL: "2"
+  # "abort": al borrar el Pod el Worker muere en el acto, con su tarea a medias (caso difícil,
+  # para demostrar la recuperación). "graceful": termina la tarea en curso antes de salir.
+  SHUTDOWN_MODE: "abort"
+  LOG_LEVEL: "INFO"

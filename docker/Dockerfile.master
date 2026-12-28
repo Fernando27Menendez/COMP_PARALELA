@@ -1,0 +1,18 @@
+# Construir desde la raíz: docker build -f docker/Dockerfile.master -t pcd-master:1.1 .
+# Etapa 1: instala las dependencias (pip y su caché no llegan a la imagen final)
+FROM python:3.14-slim AS deps
+COPY requirements.txt requirements-master.txt ./
+RUN pip install --no-cache-dir --target=/deps -r requirements-master.txt
+
+# Etapa 2: solo lo necesario para ejecutar
+FROM python:3.14-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/deps
+WORKDIR /srv
+COPY --from=deps /deps /deps
+# El código va al final: al cambiarlo no se reinstalan las dependencias
+COPY app/ app/
+# Sin privilegios de root
+USER 10001
+EXPOSE 8080
+# Forma exec: Python es el PID 1 y recibe el SIGTERM de Kubernetes
+CMD ["python", "-m", "app.master"]

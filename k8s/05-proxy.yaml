@@ -1,0 +1,81 @@
+# Proxy inverso (OpenResty = nginx + Lua): única entrada desde fuera del clúster
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: proxy-config
+data:
+  nginx.conf: |
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+    events { worker_connections 256; }
+    http {
+      access_log off;                       # sin una línea de log por petición
+      client_body_temp_path /tmp/body;
+      proxy_temp_path       /tmp/proxy;
+      fastcgi_temp_path     /tmp/fastcgi;
+      uwsgi_temp_path       /tmp/uwsgi;
+      scgi_temp_path        /tmp/scgi;
+
+      server {
+        listen 8080;
+        client_max_body_size 100m;          # 50 000 comprobantes ocupan unos 70 MB
+        location / {
+          # Lua: identificador único por petición; respeta el del cliente si es razonable
+          access_by_lua_block {
+            local id = ngx.var.http_x_request_id
+            if not id or #id > 64 or id:find("[^%w%-]") then
+              id = ngx.var.request_id
+            end
+            ngx.req.set_header("X-Request-ID", id)
+            ngx.header["X-Request-ID"] = id
+          }
+          proxy_set_header Host            $host;
+          proxy_set_header X-Real-IP       $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_pass http://master:8080;    # nombre DNS del Service
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: proxy}
+  template:
+    metadata:
+      labels: {app: proxy}
+    spec:
+      containers:
+        - name: proxy
+          image: openresty/openresty:1.31.9.1-alpine
+          command: ["openresty", "-g", "daemon off;", "-c", "/etc/pcd/nginx.conf"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /salud, port: 8080}
+            periodSeconds: 2
+          volumeMounts:
+            - {name: conf, mountPath: /etc/pcd}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 64Mi}
+      volumes:
+        - name: conf
+          configMap: {name: proxy-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: proxy
+spec:
+  type: NodePort
+  selector: {app: proxy}
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080
