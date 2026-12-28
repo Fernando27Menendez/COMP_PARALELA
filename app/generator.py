@@ -93,15 +93,6 @@ def generate_batch(n, seed=config.SEED, invalid_ratio=config.INVALID_RATIO):
     return [make_document(i, seed, invalid_ratio) for i in range(n)]
 
 
-def load_dir(path):
-    files = sorted(f for f in os.listdir(path) if f.endswith(".xml"))
-    out = []
-    for f in files:
-        with open(os.path.join(path, f), encoding="utf-8") as fh:
-            out.append(fh.read())
-    return out
-
-
 def main():
     ap = argparse.ArgumentParser(description="Genera comprobantes electrónicos XML/SOAP simulados")
     ap.add_argument("--n", type=int, default=config.NUM_TASKS)
@@ -112,7 +103,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     for i in range(a.n):
         with open(os.path.join(a.out, f"comprobante_{i:06d}.xml"), "w", encoding="utf-8") as fh:
-            fh.write(make_document(i, a.seed, a.invalid_ratio))
+            # un comprobante por línea: así se pueden unir con cat y enviar al Master
+            fh.write(make_document(i, a.seed, a.invalid_ratio) + "\n")
     print(f"{a.n} comprobantes escritos en {a.out}/")
 
 

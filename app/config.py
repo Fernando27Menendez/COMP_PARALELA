@@ -32,5 +32,8 @@ SHUTDOWN_MODE = os.getenv("SHUTDOWN_MODE", "graceful")  # "abort" simula caída 
 
 MASTER_HTTP_PORT = _int("MASTER_HTTP_PORT", 8080)
 
+# Solo eventos importantes en INFO; el detalle por tarea sale únicamente con DEBUG
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+
 # Identidad del worker: nombre del Pod + sufijo único
 WORKER_ID = os.getenv("WORKER_ID") or f"{socket.gethostname()}-{uuid.uuid4().hex[:6]}"
