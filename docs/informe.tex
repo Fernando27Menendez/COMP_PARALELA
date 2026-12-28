@@ -1,0 +1,203 @@
+% Compilar desde docs/:  pdflatex informe.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx,booktabs,tikz,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{positioning,fit,arrows.meta}
+\setlist{nosep}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ---------- Carátula ----------
+\begin{titlepage}
+\centering
+{\LARGE\bfseries UNIVERSIDAD NACIONAL DEL ALTIPLANO\\[2pt] PUNO\par}
+\vspace{0.4cm}
+{\large ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS\par}
+\vspace{1.6cm}
+\begin{minipage}[c]{0.4\textwidth}\centering
+  \includegraphics[height=5cm]{img/logo_una.jpg}
+\end{minipage}\hspace{0.8cm}
+\begin{minipage}[c]{0.4\textwidth}\centering
+  \includegraphics[height=5cm]{img/logo_sistemas.png}
+\end{minipage}
+\vspace{1.8cm}
+
+{\large TRABAJO FINAL\par}
+\vspace{0.4cm}
+\rule{0.85\textwidth}{0.6pt}\\[0.45cm]
+{\LARGE\bfseries Procesamiento distribuido de\\[4pt] comprobantes electrónicos\par}
+\vspace{0.35cm}
+\rule{0.85\textwidth}{0.6pt}
+\vspace{1.5cm}
+
+{\large\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l@{\hspace{0.8cm}}l@{}}
+\textbf{CURSO:}      & COMPUTACIÓN PARALELA Y DISTRIBUIDA\\
+\textbf{DOCENTE:}    & ING. DAVID PAXI APAZA\\
+\textbf{ESTUDIANTE:} & FERNANDO MANUEL MENENDEZ COPARI\\
+\textbf{CÓDIGO:}     & 191190\\
+\end{tabular}\par}
+\vfill
+{\normalsize\textbf{Repositorio (evidencia):}\\[2pt]
+\url{https://github.com/Fernando27Menendez/COMP_PARALELA.git}\par}
+\vspace{0.9cm}
+{\large PUNO --- PERÚ\\ 2026\par}
+\end{titlepage}
+\setcounter{page}{1}
+
+\section{Problema y solución}
+Se procesan en paralelo 20\,000 facturas electrónicas simuladas en XML/SOAP, con formato peruano
+(RUC con dígito verificador, IGV de 18\,\% o 0\,\%). Por cada una se recalculan los totales línea por
+línea, se comprueba la firma y se calcula un sello de 4\,000 rondas SHA-256 encadenadas, que es la
+carga de CPU. Cerca del 3\,\% de los comprobantes trae errores a propósito y debe rechazarse.
+
+La solución usa el patrón Master-Worker con Redis como intermediario. El Master parte el lote en 200
+tareas de 100 comprobantes. Cada Worker resume su tarea en un \emph{parcial} y el Master suma los
+parciales. Los montos son enteros en céntimos: así la suma no depende del orden.
+
+\section{Arquitectura en Kubernetes}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\small, >=Stealth,
+  caja/.style={draw, rounded corners=2pt, align=center, minimum height=1cm, inner sep=5pt},
+  nota/.style={font=\footnotesize, align=center}]
+  \node[caja] (cli) {Cliente\\\footnotesize curl};
+  \node[caja, right=1.7cm of cli] (proxy) {Proxy\\\footnotesize OpenResty + Lua};
+  \node[caja, right=1.25cm of proxy] (master) {Master\\\footnotesize 1 réplica};
+  \node[caja, right=1.35cm of master] (redis) {Redis\\\footnotesize cola y resultados};
+  \node[caja, right=1.35cm of redis] (w) {Workers\\\footnotesize 1, 2 o 4 réplicas};
+  \node[caja, dashed, below=0.9cm of redis] (cm) {ConfigMap \texttt{pcd-config}\\
+    \footnotesize variables de entorno de Master y Workers};
+  \draw[->] (cli) -- node[nota, above, pos=0.36]{HTTP\\:30080} (proxy);
+  \draw[->] (proxy) -- node[nota, above]{HTTP\\:8080} (master);
+  \draw[<->] (master) -- node[nota, above]{tareas,\\parciales} (redis);
+  \draw[<->] (w) -- node[nota, above]{toma y\\confirma} (redis);
+  \draw[->, dashed] (cm.west) -| (master.south);
+  \draw[->, dashed] (cm.east) -| (w.south);
+  \node[draw=gray, rounded corners, fit=(proxy)(w)(cm), inner sep=10pt,
+        label={[gray, font=\footnotesize]above:Clúster Minikube}] {};
+\end{tikzpicture}
+\caption{Componentes. Proxy, Master, Redis y Workers son \emph{Deployments}. Los tres primeros
+tienen \emph{Service}; los Workers no, porque nadie se conecta a ellos.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Proxy inverso.} Es la única entrada (NodePort). Reenvía \texttt{Host},
+  \texttt{X-Real-IP} y \texttt{X-Forwarded-For}, y con Lua asigna un \texttt{X-Request-ID} que el
+  Master registra para seguir cada petición.
+\item \textbf{Master.} Expone \texttt{POST /lotes}, \texttt{/estado}, \texttt{/resultado} y
+  \texttt{/reporte.pdf}. Recibe por HTTP los comprobantes XML, uno por línea. Para las pruebas también
+  puede generar el mismo lote a partir de una cantidad y una semilla.
+\item \textbf{Workers.} Cada uno tiene \texttt{requests} = \texttt{limits} = 1 CPU y 192\,MiB, para
+  que añadir un Worker equivalga a añadir una CPU.
+\item \textbf{Configuración.} Todo llega por variables de entorno. Los servicios se ubican por nombre
+  DNS, sin direcciones IP en el código.
+\end{itemize}
+
+\textbf{Distribución de la carga.} Round robin asigna la tarea siguiente al nodo siguiente sin mirar si
+está ocupado. Aquí es el Worker quien pide otra tarea al terminar la anterior, de modo que uno más
+lento toma menos y el reparto se ajusta solo.
+
+\section{Sincronización}
+\begin{itemize}
+\item \textbf{Exclusión mutua.} \texttt{BLMOVE} mueve una tarea de \texttt{pending} a
+  \texttt{processing:<worker>} en un paso atómico: dos Workers no reciben la misma.
+\item \textbf{Atomicidad.} Un script Lua dentro de Redis guarda el resultado (\texttt{HSETNX}) y retira
+  la tarea (\texttt{LREM}). Redis lo ejecuta sin intercalar otros comandos.
+\item \textbf{Consistencia.} Los Workers no comparten un acumulador. Cada parcial ocupa su propia
+  casilla y el Master suma solo cuando están los 200. La suma es asociativa y conmutativa, así que el
+  orden de llegada no cambia el resultado.
+\end{itemize}
+
+\textbf{Correctitud.} Del consolidado se obtiene una huella SHA-256 sobre su JSON con claves
+ordenadas. Incluye conteos, montos, totales por emisor y la suma de todos los sellos, por lo que una
+pérdida o un duplicado la cambia. La versión secuencial y las nueve corridas distribuidas del
+benchmark dieron la misma: \texttt{07e32d97\ldots 47853542}, con 19\,378 comprobantes válidos,
+328 rechazados por totales y 294 por firma.
+
+\section{Tolerancia a fallos}
+Cada Worker renueva cada 2\,s un latido que vence a los 6\,s. El Master revisa cada 2\,s las listas
+\texttt{processing} y, si su Worker no late, devuelve las tareas al frente de la cola. Hay tres casos:
+
+\begin{enumerate}
+\item \emph{Muere antes de confirmar}: la tarea se re-encola. No hay pérdida.
+\item \emph{Muere después de confirmar}: el resultado ya está guardado y la tarea ya salió de la lista.
+\item \emph{Solo estaba lento}: la tarea se ejecuta dos veces, pero \texttt{HSETNX} conserva una sola.
+\end{enumerate}
+
+La ejecución es \emph{al menos una vez} y el efecto en el consolidado, \emph{exactamente una vez}.
+Para probar el caso más difícil, el Worker se configuró para morir en el acto al recibir
+\texttt{SIGTERM}, con su tarea a medias.
+
+\textbf{Prueba.} Con 4 Workers y 60 de 200 tareas listas, se borró un Pod con \texttt{kubectl delete pod}.
+El Master re-encoló 1 tarea y Kubernetes creó un Pod de reemplazo, que procesó 30. El lote terminó en
+18.3\,s, frente a 17.5\,s de una corrida sin caída en la misma sesión, con 200 tareas contadas, 0 duplicados y la misma huella.
+
+\textbf{Límite del diseño.} Redis y el Master tienen una sola réplica. Si uno cae, Kubernetes lo
+reinicia, pero el lote en curso debe relanzarse.
+
+\section{Desempeño}
+\textbf{Método.} Minikube sobre WSL\,2 en un AMD Ryzen 5 4600H con 8 hilos asignados (4 núcleos, según \texttt{lscpu}). Lote
+de 20\,000 comprobantes, 3 repeticiones por configuración; se reporta la mediana. $T_p$ lo mide el
+Master, desde que empieza a encolar hasta que termina la reducción, sin contar la generación de datos.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrrr}
+\toprule
+$P$ & $T_p$ (s) & $S_p$ & $E_p$ & Comprob./s & Cálculo total (s) & Overhead (s) & Tareas por Worker\\
+\midrule
+1 & 51.24 & 1.00 & 1.00 & 390 & 50.86 & 0.42 & 200\\
+2 & 27.57 & 1.86 & 0.93 & 725 & 54.60 & 0.29 & 100\\
+4 & 15.24 & 3.36 & 0.84 & 1312 & 60.12 & 0.20 & 49--52\\
+\bottomrule
+\end{tabular}
+\caption{Resultados. \emph{Cálculo total} suma el tiempo de cálculo de todos los Workers.
+\emph{Overhead} es $T_p$ menos el tiempo medio de cálculo por Worker.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../results/rendimiento.png}
+\caption{Rendimiento medido frente al ideal.}
+\end{figure}
+
+\textbf{Overhead de comunicación.} Es pequeño: entre 0.2 y 0.4\,s, menos del 1.5\,\% de $T_p$.
+Incluye leer las tareas, confirmar, esperar a la última y reducir. Publicar el lote toma unos 0.16\,s,
+en parte mientras los Workers ya trabajan, y la reducción, 0.01\,s. Con $P=1$ el sistema tarda
+prácticamente lo mismo que la versión secuencial en un Pod con igual límite de CPU (51.9\,s). Ayuda
+agrupar 100 comprobantes por tarea: se hacen 200 intercambios en lugar de 20\,000.
+
+\textbf{Balanceo de carga.} Con $P=2$ cada Worker procesó 100 tareas; con $P=4$, entre 49 y 52. El
+reparto es casi perfecto porque cada uno pide trabajo solo cuando está libre.
+
+\textbf{Dónde se pierde eficiencia.} No es en la comunicación ni en el reparto, sino en el propio cálculo:
+el mismo trabajo suma 50.9\,s de CPU con un Worker y 60.1\,s con cuatro, un 18\,\% más. La explicación más
+probable es que los contenedores comparten esos 4 núcleos, también con Redis, el Master y el plano de control
+de Kubernetes, y que el procesador baja su frecuencia al ocupar más núcleos. No se midió la
+frecuencia, así que esta causa es una inferencia.
+
+\section{Conclusiones}
+\begin{itemize}
+\item El consolidado distribuido es idéntico al secuencial, también cuando cae un Worker.
+\item Con 4 Workers el lote se procesa 3.36 veces más rápido, con una eficiencia del 84\,\%.
+\item El cuello de botella medido es la CPU de una sola máquina. Con más nodos físicos cabría esperar
+  una eficiencia mayor, a costa de más latencia de red.
+\item Al crecer $P$, el siguiente límite sería el Master y Redis, que son únicos: publicar y reducir
+  no se paralelizan. Con 4 Workers aún representan cerca del 1\,\% del tiempo.
+\item La detección de caídas cuesta hasta unos 8\,s (6 de latido y 2 de revisión). Un latido más corto
+  recupera antes, pero aumenta el riesgo de dar por muerto a un Worker lento. Eso costaría trabajo
+  repetido, no un resultado incorrecto.
+\end{itemize}
+
+\section*{Evidencia}
+El código fuente, los manifiestos de Kubernetes y las mediciones están en el repositorio:\\
+\url{https://github.com/Fernando27Menendez/COMP_PARALELA.git}
+\end{document}
